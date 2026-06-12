@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منظومة اختبار حفظ الأربعون النووية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght=400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* وضع ليلي */
+            --bg-color: #051c15;       
+            --card-bg: #09241e;             
+            --accent-color: #cca45c;        
+            --accent-hover: #b38f48;
+            --text-main: #f4f0e6;           
+            --text-muted: #8fa099;          
+            --border-color: #1a423a;
+            --error-box: #2b1616;
+            --error-border: #e53e3e;
+            --success-box: #0c2d1c;
+            --success-border: #38a169;
+            --border-radius: 14px;
+        }
+
+        body.light-theme {
+            /* وضع نهاري */
+            --bg-color: #faf6ee;       
+            --card-bg: #ffffff;             
+            --accent-color: #a87f32;        
+            --accent-hover: #8c6421;
+            --text-main: #1a3026;           
+            --text-muted: #61756c;          
+            --border-color: #e2d9c8;
+            --error-box: #fff5f5;
+            --error-border: #e53e3e;
+            --success-box: #f0fff4;
+            --success-border: #38a169;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 16px;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .quiz-container {
+            background: var(--card-bg);
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 0l30 30-30 30L0 30z' fill='%23cca45c' fill-opacity='0.02' fill-rule='evenodd'/%3E%3C/svg%3E");
+            width: 100%;
+            max-width: 1000px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            padding: 24px;
+            box-sizing: border-box;
+            position: relative;
+            border: 1px solid var(--border-color);
+            border-top: 6px solid var(--accent-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        @media (min-width: 768px) {
+            .quiz-container { padding: 40px; }
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .theme-toggle-btn {
+            background: transparent;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .theme-toggle-btn:hover {
+            background: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+        .engine-select-style {
+            background: var(--card-bg);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 4px 8px; 
+            border-radius: 6px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8em; 
+            cursor: pointer;
+            outline: none;
+        }
+
+        .engine-select-style option {
+            background: var(--card-bg);
+            color: var(--text-main);
+        }
+
+        .field-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            margin-top: 14px;
+        }
+
+        .field-mic-btn {
+            background: transparent;
+            border: 1px solid var(--success-border);
+            color: var(--success-border);
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.8em;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .field-mic-btn:hover { background: rgba(56, 161, 105, 0.1); }
+        .field-mic-active { background-color: var(--error-border) !important; color: white !important; border-color: var(--error-border) !important; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.98); opacity: 0.8; }
+            100% { transform: scale(1); }
+        }
+
+        .corner-decoration {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--accent-color);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .top-right { top: 14px; right: 14px; border-left: none; border-bottom: none; border-radius: 0 var(--border-radius) 0 0; }
+        .top-left { top: 14px; left: 14px; border-right: none; border-bottom: none; border-radius: var(--border-radius) 0 0 0; }
+        .bottom-right { bottom: 14px; right: 14px; border-left: none; top: none; border-radius: 0 0 var(--border-radius) 0; }
+        .bottom-left { bottom: 14px; left: 14px; border-right: none; top: none; border-radius: 0 0 0 var(--border-radius); }
+
+        .decorative-line {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: var(--accent-color);
+            font-size: 0.9em;
+            margin: 25px 0;
+            font-weight: 700;
+        }
+        .decorative-line::before, .decorative-line::after { content: ''; flex: 1; border-bottom: 1px solid var(--border-color); }
+        .decorative-line:not(:empty)::before { margin-left: 1em; }
+        .decorative-line:not(:empty)::after { margin-right: 1em; }
+
+        .progress-bar-container { width: 100%; height: 3px; background: var(--border-color); border-radius: 2px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--accent-color); width: 0%; transition: width 0.3s ease; }
+
+        .start-screen h1 { color: var(--accent-color); font-weight: 900; font-size: 1.8em; margin-bottom: 12px; text-align: center; }
+        .start-screen p { color: var(--text-muted); margin-bottom: 35px; font-size: 1.05em; text-align: center; }
+
+        .start-btn { display: block; width: 100%; padding: 16px; margin-bottom: 14px; border: 1px solid var(--accent-color); background-color: transparent; color: var(--accent-color); border-radius: 8px; font-size: 1.1em; font-weight: 700; cursor: pointer; font-family: inherit; }
+        .start-btn:hover { background-color: var(--accent-color); color: var(--card-bg); box-shadow: 0 0 15px rgba(204, 164, 92, 0.2); }
+
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .progress-text { font-size: 0.95em; font-weight: 700; color: var(--accent-color); }
+        .score-text { font-size: 0.95em; color: var(--text-muted); font-weight: 700; }
+
+        textarea { width: 100%; height: 120px; padding: 14px; border: 2px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 16px; resize: none; box-sizing: border-box; background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; }
+        textarea:focus { outline: none; border-color: var(--accent-color); }
+
+        .actions-row { display: flex; gap: 8px; margin-top: 24px; }
+        @media (max-width: 480px) { .actions-row { flex-direction: column; } }
+
+        .btn { flex: 1; padding: 14px; border: none; border-radius: 8px; font-family: inherit; font-size: 1em; font-weight: 700; cursor: pointer; text-align: center; }
+        .btn-primary { background-color: var(--accent-color); color: var(--card-bg); }
+        .btn-primary:hover { background-color: var(--accent-hover); }
+        .btn-secondary { background-color: var(--border-color); color: var(--text-main); }
+        .btn-warning { background-color: #272c1c; color: #c2b078; border: 1px solid #424731; }
+        .btn-danger { background-color: #2d1818; color: #e53e3e; }
+
+        .feedback-section { margin-top: 24px; }
+        .responsive-comparison-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-bottom: 20px; }
+        @media (min-width: 850px) { .responsive-comparison-grid { grid-template-columns: 1fr 1fr; } }
+
+        .comparison-column { display: flex; flex-direction: column; }
+        .comparison-column h4 { margin: 0 0 6px 0; font-size: 0.85em; color: var(--text-muted); }
+        .correct-text-box { color: var(--text-main); line-height: 1.8; font-size: 1.05em; }
+        .user-diff-box { line-height: 1.8; font-size: 1.05em; color: var(--text-main); }
+
+        .diff-error { color: #ff6b6b; background-color: rgba(229, 62, 62, 0.12); padding: 2px 4px; border-radius: 4px; text-decoration: line-through; font-weight: 700; }
+        .diff-ghost { color: #ff4d4d; font-weight: bold; margin: 0 2px; border-bottom: 2px dashed #ff4d4d; }
+        .correct-highlight { color: #2ecc71; background-color: rgba(46, 204, 113, 0.12); padding: 2px 4px; border-radius: 4px; font-weight: bold; }
+        .diff-correct { color: var(--text-main); }
+
+        .diff-legend { display: flex; gap: 14px; align-items: center; font-size: 0.85em; color: var(--text-muted); margin: 8px 0 12px; flex-wrap: wrap; }
+        .legend-error { color: #ff6b6b; font-weight: 700; }
+        .legend-missing { color: #2ecc71; font-weight: 700; }
+
+        .segment-review { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+        .segment-header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; color: var(--accent-color); font-size: 0.95em; margin-bottom: 8px; }
+        .segment-score { color: var(--text-muted); font-weight: 700; font-size: 0.9em; }
+
+        .advanced-settings { margin-top: 18px; text-align: center; }
+        .advanced-settings details { display: inline-block; text-align: right; width: 100%; }
+        .advanced-settings summary { cursor: pointer; color: var(--text-muted); font-size: 0.9em; font-weight: 700; list-style: none; margin-bottom: 8px; }
+        .advanced-reset-link { background: none; border: none; color: var(--error-border); cursor: pointer; font-size: 0.85em; margin-top: 14px; text-decoration: underline; display: block; margin-left: auto; margin-right: auto; }
+        .key-input-style { width: 100%; padding: 10px; background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-main); border-radius: 6px; margin-top: 6px; box-sizing: border-box; }
+        .instruction { font-size: 0.8em; color: var(--text-muted); margin-top: 6px; display: block; text-align: center; }
+        .final-stats { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 18px 0 14px; }
+        @media (min-width: 640px) { .final-stats { grid-template-columns: 1fr 1fr; } }
+        .stat-item { padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--card-bg); color: var(--text-main); font-weight: 700; text-align: center; }
+        .final-screen { text-align: center; }
+        .final-score { font-size: 3.5em; font-weight: 900; color: var(--accent-color); margin: 16px 0; }
+        .score-badge { display: flex; justify-content: center; align-items: center; padding: 12px; border-radius: 8px; font-weight: 900; font-size: 1.4em; margin-bottom: 20px; border: 1px solid transparent; }
+        .badge-success { background: var(--success-box); color: var(--text-main); border-color: var(--success-border); }
+        .badge-error { background: var(--error-box); color: var(--text-main); border-color: var(--error-border); }
+        .errors-report-container { margin-top: 24px; text-align: right; border-top: 1px solid var(--border-color); padding-top: 16px; }
+        .error-report-item { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+        .error-report-title { font-weight: bold; color: var(--accent-color); margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz-app"></div>
+
+<script>
+const ahadithData = [
+    { id: 1, title: "الأعمال بالنيات", matn: "عن أمير المؤمنين أبي حفص عمر بن الخطاب رضي الله عنه قال سمعت رسول الله صلى الله عليه وسلم يقول إنما الأعمال بالنيات وإنما لكل امرئ ما نوى فمن كانت هجرته إلى الله ورسوله فهجرته إلى الله ورسوله ومن كانت هجرته لدنيا يصيبها أو امرأة ينكحها فهجرته إلى ما هاجر إليه رواه إماما المحدثين أبو عبد الله محمد بن إسماعيل بن إبراهيم بن المغيرة بن بردزبة البخاري وأبو الحسين مسلم بن الحجاج بن مسلم القشيري النيسابوري في صحيحيهما اللذين هما أصح الكتب المصنفة" },
+    { id: 2, title: "مراتب الدين : الإسلام والإيمان والإحسان", matn: "عن عمر رضي الله عنه أيضا قال بينما نحن عند رسول الله صلى الله عليه وسلم ذات يوم إذ طلع علينا رجل شديد بياض الثياب شديد سواد الشعر لا يرى عليه أثر السفر ولا يعرفه منا أحد حتى جلس إلى النبي صلى الله عليه وسلم فأسند ركبتيه إلى ركبتيه ووضع كفه على فخذيه وقال يا محمد أخبرني عن الإسلام فقال رسول الله صلى الله عليه وسلم الإسلام أن تشهد أن لا إله إلا الله وأن محمدا رسول الله وتقيم الصلاة وتؤتي الزكاة وتصوم رمضان وتحج البيت إن استطعت إليه سبيلا قال صدقت فعجبنا له يسأله ويصدقه قال فأخبرني عن الإيمان قال أن تؤمن بالله وملائكته وكتبه ورسله واليوم الآخر وتؤمن بالقدر خيره وشره قال صدقت قال فأخبرني عن الإحسان قال أن تعبد الله كأنك تراه فإن لم تكن تراه فإنه يراك قال فأخبرني عن الساعة قال ما المسؤول عنها بأعلم من السائل قال فأخبرني عن أماراتها قال أن تلد الأمة ربتها وأن ترى الحفاة العراة العالة رعاء الشاء يتطاولون في البنيان ثم انطلق فلبثت ملياثم قال يا عمر أتدري من السائل قلت الله ورسوله أعلم قال فإنه جبريل أتاكم يعلمكم دينكم رواه مسلم" },
+    { id: 3, title: "أركان الإسلام", matn: "عن أبي عبد الرحمن عبد الله بن عمر بن الخطاب رضي الله عنهما قال سمعت رسول الله صلى الله عليه وسلم يقول بني الإسلام على خمس شهادة أن لا إله إلا الله وأن محمدا عبده ورسوله وإقام الصلاة وإيتاء الزكاة وحج البيت وصوم رمضان رواه البخاري ومسلم" },
+    { id: 4, title: "مراحل خَلْقِ الإنسان ، وتقدير رِزْقه وأجله وعمله", matn: "عن أبي عبد الرحمن عبد الله بن مسعود رضي الله عنه قال حدثنا رسول الله صلى الله عليه وسلم وهو الصادق المصدوق إن أحدكم يجمع خلقه في بطن أمه أربعين يوما ثم يكون علقة مثل ذلك ثم يكون مضغة مثل ذلك ثم يرسل الملك فينفخ فيه الروح ويؤمر بأربع كلمات بكتب رزقه وأجله وعمله وشقي أو سعيد فوالذي لا إله غيره إن أحدكم ليعمل بعمل أهل الجنة حتى ما يكون بينه وبينها إلا ذراع فيسبق عليه الكتاب فيعمل بعمل أهل النار فيدخلها وإن أحدكم ليعمل بعمل أهل النار حتى ما يكون بينه وبينها إلا ذراع فيسبق عليه الكتاب فيعمل بعمل أهل الجنة فيدخلها رواه البخاري ومسلم" },
+    { id: 5, title: "إنكار البدع المذمومة", matn: "عن أم المؤمنين أم عبد الله عائشة رضي الله عنها قالت قال رسول الله صلى الله عليه وسلم من أحدث في أمرنا this ما ليس منه فهو رد رواه البخاري ومسلم وفي رواية لمسلم من عمل عملا ليس عليه أمرنا فهو رد" },
+    { id: 6, title: "الابتعاد عن الشبهات", matn: "عن أبي عبد الله النعمان بن بشير رضي الله عنهما قال سمعت رسول الله صلى الله عليه وسلم يقول إن الحلال بين وإن الحرام بين وبينهما مشتبهات لا يعلمهن كثير من الناس فمن اتقى الشبهات استبرأ لدينه وعرضه ومن وقع في الشبهات وقع في الحرام كالراعي يرعى حول الحمى يوشك أن يرتع فيه ألا وإن لكل ملك حمى ألا وإن حمى الله تعالى محارمه ألا وإن في الجسد مضغة إذا صلحت صلح الجسد كله وإذا فسدت فسد الجسد كله ألا وهي القلب رواه البخاري ومسلم" },
+    { id: 7, title: "النصيحة عماد الدين", matn: "عن أبي رقية تميم بن أوس الداري رضي الله عنه أن النبي صلى الله عليه وسلم قال الدين النصيحة قلنا لمن قال لله ولكتابه ولرسوله وللأئمة المسلمين وعامتهم رواه مسلم" },
+    { id: 8, title: "حُرمة دم المسلم وماله", matn: "عن ابن عمر رضي الله عنهما أن رسول الله صلى الله عليه وسلم قال امرت أن أقاتل الناس حتى يشهدوا أن لا إله إلا الله وأن محمدا رسول الله ويقيموا الصلاة ويؤتوا الزكاة فإذا فعلوا ذلك عصموا مني دماءهم وأموالهم إلا بحق الإسلام وحسابهم على الله تعالى رواه البخاري ومسلم" },
+    { id: 9, title: "النهي عن كثرة السؤال والتنطع", matn: "عن أبي هريرة عبد الرحمن بن صخر رضي الله عنه قال سمعت رسول الله صلى الله عليه وسلم يقول ما نهيتكم عنه فاجتنبوه وما أمرتكم به فافعلوا منه ما استطعتم فإنما أهلك الذين من قبلكم كثرة مسائلهم واختلفهم على أنبيائهم رواه البخاري ومسلم" },
+    { id: 10, title: "الحلال سبب لإجابة الدعاء ، وأكل الحرام يمنعها", matn: "عن أبي هريرة رضي الله عنه قال قال رسول الله صلى الله عليه وسلم إن الله تعالى طيب لا يقبل إلا طيبا وإن الله أمر المؤمنين بما أمر به المرسلين فقال تعالى يا أيها الرسل كلوا من الطيبات واعملوا صالحا وقال تعالى يا أيها الذين آمنوا كلوا من طيبات ما رزقناكم ثم ذكر الرجل يطيل السفر أشعث أغبر يمد يديه إلى السماء يا رب يا رب ومطعمه حرام ومشربه حرام وملبسه حرام وغذي بالحرام فأنى يستجاب لذلك رواه مسلم" },
+    { id: 11, title: "من الورع توقي الشبهات", matn: "عن أبي محمد الحسن بن علي بن أبي طالب سبط رسول الله صلى الله عليه وسلم وريحانته رضي الله عنهما قال حفظت من رسول الله صلى الله عليه وسلم دع ما يريبك إلى ما لا يريبك رواه الترمذي والنسائي وقال الترمذي حديث حسن صحيح" },
+    { id: 12, title: "ترك ما لا يعني ، والاشتغال بما يفيد", matn: "عن أبي هريرة رضي الله عنه قال قال رسول الله صلى الله عليه وسلم من حسن إسلام المرء تركه ما لا يعنيه حديث حسن رواه الترمذي وغيره" },
+    { id: 13, title: "من علامات كمال الإيمان حبك الخير للمسلمين", matn: "عن أبي حمزة أنس بن مالك رضي الله عنه خادم رسول الله صلى الله عليه وسلم عن النبي صلى الله عليه وسلم قال لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه رواه البخاري ومسلم" },
+    { id: 14, title: "حُرمة المسلم .. ومتى تُهدر", matn: "عن ابن مسعود رضي الله عنه قال قال رسول الله صلى الله عليه وسلم لا يحل دم امرئ مسلم إلا بإحدى ثلاث الثيب الزاني والنفس بالنفس والتارك لدينه المفارق للجماعة رواه البخاري ومسلم" },
+    { id: 15, title: "التكلم بالخير ، وإكرام الجار والضيف", matn: "عن أبي هريرة رضي الله عنه عن رسول الله صلى الله عليه وسلم قال من كان يؤمن بالله واليوم الآخر فليقل خيرا أو ليصمت ومن كان يؤمن بالله واليوم الآخر فليكرم جاره ومن كان يؤمن بالله واليوم الآخر فليكرم ضيفه رواه البخاري ومسلم" },
+    { id: 16, title: "النهي عن الغضب", matn: "عن أبي هريرة رضي الله عنه أن رجلا قال للنبي صلى الله عليه وسلم أوصني قال لا تغضب فردد مرارا قال لا تغضب رواه البخاري" },
+    { id: 17, title: "الأمر بالإحسان ، والرفق بالحيوان", matn: "عن أبي يعلى شداد بن أوس رضي الله عنه عن رسول الله صلى الله عليه وسلم قال إن الله كتب الإحسان على كل شيء فإذا قتلتم فأحسنوا القتلة وإذا ذبحتم فأحسنوا الذبحة ولليحد أحدكم شفرته وليرح ذبيحته رواه مسلم" },
+    { id: 18, title: "حسن الخلق", matn: "عن أبي ذر جندب بن جنادة وأبي عبد الرحمن معاذ بن جبل رضي الله عنهما عن رسول الله صلى الله عليه وسلم قال اتق الله حيثما كنت وأتبع السيئة الحسنة تمحها وخالق الناس بخلق حسن رواه الترمذي وقال حديث حسن وفي بعض النسخ حسن صحيح" },
+    { id: 19, title: "نصيحة نبوية لترسيخ العقيدة الإسلامية", matn: "عن أبي العباس عبد الله بن عباس رضي الله عنهما قال كنت خلف النبي صلى الله عليه وسلم يوما فقال يا غلام إني أعلمك كلمات احفظ الله يحفظك احفظ الله تجده تجاهك إذا سألت فاسأل الله وإذا استعنت فاستعن بالله واعلم أن الأمة لو اجتمعت على أن ينفعوك بشيء لم ينفعوك إلا بشيء قد كتبه الله لك وإن اجتمعوا على أن يضروك بشيء لم يضروك إلا بشيء قد كتبه الله عليك رفعت الأقلام وجفت الصحف رواه الترمذي وقال حديث حسن صحيح" },
+    { id: 20, title: "الحياء من الإيمان", matn: "عن أبي مسعود عقبة بن عمرو الأنصاري البدري رضي الله عنه قال قال رسول الله صلى الله عليه وسلم إن مما أدرك الناس من كلام النبوة الأولى إذا لم تستحي فاصنع ما شئت رواه البخاري" },
+    { id: 21, title: "الاستقامة لب الإسلام", matn: "عن أبي عمرو سفيان بن عبد الله الثقفي رضي الله عنه قال قلت يا رسول الله قال قل لي في الإسلام قولا لا أسأل عنه أحدا غيرك قال قل آمنت بالله ثم استقم رواه مسلم" },
+    { id: 22, title: "دخول الجنة بفعل المأمورات وترك المنهيات", matn: "عن أبي عبد الله جابر بن عبد الله الأنصاري رضي الله عنهما أن رجلا سأل رسول الله صلى الله عليه وسلم فقال أرأيت إذا صليت المكتوبات وصمت رمضان وأحللت الحلال وحرمت الحرام ولم أزد على ذلك شيئا أأدخل الجنة قال نعم رواه مسلم" },
+    { id: 23, title: "من جوامع الخير", matn: "عن أبي مالك الحارث بن عاصم الأشعري رضي الله عنه قال قال رسول الله صلى الله عليه وسلم الطهور شطر الإيمان والحمد لله تملأ الميزان وسبحان الله والحمد لله تملآن ما بين السماوات والأرض والصلاة نور والصدقة برهان والصبر ضياء والقرآن حجة لك أو عليك كل الناس يغدو فبائع نفسه فمعتقها أو موبقها رواه مسلم" },
+    { id: 24, title: "آلاء الله تعالى وفضله على عباده", matn: "عن أبي ذر رضي الله عنه عن النبي صلى الله عليه وسلم فيما يروي عن الله عز وجل أنه قال يا عبادي إني حرمت الظلم على نفسي وجعلته بينكم محرما فلا تظالموا يا عبادي كلكم ضال إلا من هديته فاستهدوني أهدكم يا عبادي كلكم جائع إلا من أطعمته فاستطعموني أطعمكم يا عبادي كلكم عار إلا من كسوته فاستكسوني أكسكم يا عبادي إنكم تخطئون بالليل والنهار وأنا أغفر الذنوب جميعا فاستغفروني أغفر لكم يا عبادي إنكم لن تبلغوا ضري فتضروني ولن تبلغوا نفعي فتنفعوني يا عبادي لو أن أولكم وآخركم وإنسكم وجنكم كانوا على أتقى قلب رجل واحد منكم ما زاد ذلك في ملكي شيئا يا عبادي لو أن أولكم وآخركم وإنسكم وجنكم كانوا على أفجر قلب رجل واحد منكم ما نقص ذلك من ملكي شيئا يا عبادي لو أن أولكم وآخركم وإنسكم وجنكم قاموا في صعيد واحد فسألوني فأعطيت كل إنسان مسألته ما نقص ذلك مما عندي إلا كما ينقص المخيط إذا أدخل البحر يا عبادي إنما هي أعمالكم أحصيها لكم ثم أوفيكم إياها فمن وجد خيرا فليحمد الله ومن وجد غير ذلك فلا يلومن إلا نفسه رواه مسلم" },
+    { id: 25, title: "التنافس في الخير ، وفضل الذكر", matn: "عن أبي ذر رضي الله عنه أيضا أن ناسا من أصحاب رسول الله صلى الله عليه وسلم قالوا للنبي يا رسول الله ذهب أهل الدثور بالأجور يصلون كما نصلي ويصومون كما نصوم ويتصدقون بفضول أموالهم قال أوليس قد جعل الله لكم ما تصدقون به إن بكل تسبيحة صدقة وكل تكبيرة صدقة وكل تحميدة صدقة وكل تهليلة صدقة وأمر بالمعروف صدقة ونهي عن منكر صدقة وفي بضع أحدكم صدقة قالوا يا رسول الله أيأتي أحدنا شهوته ويكون له فيها أجر قال أرأيتم لو وضعها في حرام أكان عليه وزر فكذلك إذا وضعها في الحلال كان له أجر رواه مسلم" },
+    { id: 26, title: "كثرة طرق الخير ، وتعدد أنواع الصدقات", matn: "عن أبي هريرة رضي الله عنه قال قال رسول الله صلى الله عليه وسلم كل سلامى من الناس عليه صدقة كل يوم تطلع فيه الشمس يعدل بين الاثنين صدقة ويعين الرجل في دابته فيحمله عليها أو يرفع له عليها متاعه صدقة والكلمة الطيبة صدقة وبكل خطوة يمشيها إلى الصلاة صدقة ويميط الأذى عن الطريق صدقة رواه البخاري ومسلم" },
+    { id: 27, title: "تعريف البر والإثم", matn: "عن النواس بن سمعان رضي الله عنه عن النبي صلى الله عليه وسلم قال البر حسن الخلق والإثم ما حاك في نفسك وكرهت أن يطلع عليه الناس رواه مسلم" },
+    { id: 28, title: "السمع والطاعة والالتزام بالسنة", matn: "عن أبي نجيح العرباض بن سارية رضي الله عنه قال وعظنا رسول الله صلى الله عليه وسلم موعظة وجلت منها القلوب وذرفت منها العيون فقلنا يا رسول الله كأنها موعظة مودع فأوصنا قال أوصيكم بتقوى الله والسمع والطاعة وإن تأمر عليكم عبد فإنه من يعش منكم فسيرى اختلافا كثيرا فعليكم بسنتي وسنة الخلفاء الراشدين المهديين عضوا عليها بالنواجذ وإياكم ومحدثات الأمور فإن كل بدعة ضلالة رواه أبو داود والترمذي وقال حديث حسن صحيح" },
+    { id: 29, title: "طريق النجاة", matn: "عن معاذ بن جبل رضي الله عنه قال قلت يا رسول الله أخبرني بعمل يدخلني الجنة ويباعدني من النار قال لقد سألت عن عظيم وإنه ليسير على من يسره الله تعالى عليه تعبد الله لا تشرك به شيئا وتقيم الصلاة وتؤتي الزكاة وتصوم رمضان وتحج البيت ثم قال ألا أدلك على أبواب الخير الصوم جنة والصدقة تطفي الخطيئة كما يطفي الماء النار وصلاة الرجل من جوف الليل ثم قال ألا أخبرك برأس الأمر وعموده وذروة سنامه قلت بلى يا رسول الله قال رأس الأمر الإسلام وعموده الصلاة وذروة سنامه الجهاد ثم قال ألا أخبرك بملاك ذلك كله قلت بلى يا رسول الله فأخذ بلسانه ثم قال كف عليك هذا قلت يا نبي الله وإنا لمؤاخذون بما نتكلم به فقال ثكلتك أمك وهل يكب الناس في النار على وجوههم إلا حصائد ألسنتهم رواه الترمذي وقال حديث حسن صحيح" },
+    { id: 30, title: "الالتزام بحدود الشرع", matn: "عن أبي ثعلبة الخشني جرثوم بن ناشر رضي الله عنه عن رسول الله صلى الله عليه وسلم قال إن الله عز وجل فرض فرائض فلا تضيعوها وحد حدودا فلا تعتدوها وحرم أشياء فلا تنتهكوها وسكت عن أشياء رحمة لكم غير نسيان فلا تبحثوا عنها حديث حسن رواه الدارقطني وغيره" },
+    { id: 31, title: "الزهد في الدنيا ، وثمرته", matn: "عن أبي العباس سهل بن سعد الساعدي رضي الله عنه قال جاء رجل إلى النبي صلى الله عليه وسلم فقال يا رسول الله دلني على عمل إذا عملته أحبني الله وأحبني الناس فقال أزهد في الدنيا يحبك الله وأزهد فيما عند الناس يحبك الناس حديث حسن رواه ابن ماجه وغيره بأسانيد حسنة" },
+    { id: 32, title: "لا ضرر ولا ضرار", matn: "عن أبي سعيد سعد بن مالك بن سنان الخدري رضي الله عنه أن رسول الله صلى الله عليه وسلم قال لا ضرر ولا ضرار حديث حسن رواه ابن ماجه والدارقطني وغيرهما مسندا ورواه مالك في الموطأ عن عمرو بن يحيى عن أبيه عن النبي صلى الله عليه وسلم مرسلا فأسقط أبا سعيد وله طرق يقوى بعضها ببعض" },
+    { id: 33, title: "من أسس القضاء في الإسلام", matn: "عن ابن عباس رضي الله عنهما أن رسول الله صلى الله عليه وسلم قال لو يعطى الناس بدعواهم لادعى رجال أموال قوم ودماءهم لكن البينة على المدعي واليمين على من أنكر حديث حسن رواه البيهقي وغيره هكذا وبعضه في الصحيحين" },
+    { id: 34, title: "تغيير المنكر ، ومراتبه", matn: "عن أبي سعيد الخدري رضي الله عنه قال سمعت رسول الله صلى الله عليه وسلم يقول من رأى منكم منكرا فليغيره بيده فإن لم يستطع فبلسانه فإن لم يستطع فبقلبه وذلك أضعف الإيمان رواه مسلم" },
+    { id: 35, title: "أخوة الإسلام ، وحقوق المسلم", matn: "عن أبي هريرة رضي الله عنه قال قال رسول الله صلى الله عليه وسلم لا تحاسدوا ولا تناجشوا ولا تباغضوا ولا تدابروا ولا يبع بعضكم على بيع بعض وكونوا عباد الله إخوانا المسلم أخو المسلم لا يظلمه ولا يخذله ولا يكذبه ولا يحقره التقوى هاهنا ويشير إلى صدره ثلاث مرار بحسب امرئ من الشر أن يحقر أخاه المسلم كل المسلم على المسلم حرام دمه وماله وعرضه رواه مسلم" },
+    { id: 36, title: "قضاء حوائج المسلمين ، وفضل طلب العلم", matn: "عن أبي هريرة رضي الله عنه عن النبي صلى الله عليه وسلم قال من نفس عن مؤمن كربة من كرب الدنيا نفس الله عنه كربة من كرب يوم القيامة ومن يسر على معسر يسر الله عليه في الدنيا والآخرة ومن ستر مسلما ستره الله في الدنيا والآخرة والله في عون العبد ما كان العبد في عون أخيه ومن سلك طريقا يلتمس فيه علما سهل الله له به طريقا إلى الجنة وما اجتمع قوم في بيت من بيوت الله يتلون كتاب الله ويتدارسونه بينهم إلا نزلت عليهم السكينة وغشيتهم الرحمة وحفتهم الملائكة وذكرهم الله فيمن عنده ومن بطأ به عمله لم يسرع به نسبه رواه مسلم بهذا اللفظ" },
+    { id: 37, title: "عظيم لطف الله تعالى بعباده ، وفضله عليهم", matn: "عن ابن عباس رضي الله عنهما عن رسول الله صلى الله عليه وسلم فيما يروي عن ربه تبارك وتعالى قال إن الله كتب الحسنات والسيئات ثم بين ذلك فمن هم بحسنة فلم يعملها كتبها الله عنده حسنة كاملة وإن هم بها فعملها كتبها الله عنده عشر حسنات إلى سبع مئة ضعف إلى أضعاف كثيرة وإن هم بسيئة فلم يعملها كتبها الله عنده حسنة كاملة وإن هم بها فعملها كتبها الله سيئة واحدة رواه البخاري ومسلم في صحيحيهما بهذه الحروف" },
+    { id: 38, title: "محبة الله تعالى لأوليائه ، وبيان طريق الولاية", matn: "عن أبي هريرة رضي الله عنه قال قال رسول الله صلى الله عليه وسلم إن الله تعالى قال من عادى لي وليا فقد آذنته بالحرب وما تقرب إلي عبدي بشيء أحب إلي مما افترضت عليه وما يزال عبدي يتقرب إلي بالنوافل حتى أحبه فإذا أحببته كنت سمعه الذي يسمع به وبصره الذي يبصر به ويده التي يبطش بها ورجله التي يمشي بها ولئن سألني لأعطينه ولئن استعاذني لأعيذنه رواه البخاري" },
+    { id: 39, title: "رفع الحرج في الإسلام", matn: "عن ابن عباس رضي الله عنهما أن رسول الله صلى الله عليه وسلم قال إن الله تجاوز لي عن أمتي الخطأ والنسيان وما استكرهوا عليه حديث حسن رواه ابن ماجه والبيهقي وغيرهما" },
+    { id: 40, title: "اغتنام الأوقات قبل الوفاة", matn: "عن ابن عمر رضي الله عنهما قال أخذ رسول الله صلى الله عليه وسلم بمنكبي فقال كن في الدنيا كأنك غريب أو عابر سبيل وكان ابن عمر رضي الله عنهما يقول إذا أمسيت فلا تنتظر الصباح وإذا أصبحت فلا تنتظر المساء وخذ من صحتك لمرضك ومن حياتك لموتك رواه البخاري" },
+    { id: 41, title: "اتباع النبي صلى الله عليه وسلم", matn: "عن أبي محمد عبد الله بن عمرو بن العاص رضي الله عنهما قال قال رسول الله صلى الله عليه وسلم لا يؤمن أحدكم حتى يكون هواه تبعا لما جئت به حديث صحيح رويناه في كتاب الحجة بإسناد صحيح" },
+    { id: 42, title: "سعة مغفرة الله عز وجل", matn: "عن أنس رضي الله عنه قال سمعت رسول الله صلى الله عليه وسلم يقول قال الله تعالى يا ابن آدم إنك ما دعوتني ورجوتني غفرت لك على ما كان منك ولا أبالي يا ابن آدم لو بلغت ذنوبك عنان السماء ثم استغفرتني غفرت لك ولا أبالي يا ابن آدم إنك لو أتيتني بقراب الأرض خطايا ثم لقيتني لا تشرك بي شيئا لأتيتك بقرابها مغفرة رواه الترمذي وقال حديث حسن صحيح" }
+];
+    let currentIndex = 0;
+    let userStates = [];
+    let currentHintLevel = 0;
+    
+    let audioEngine = 'whisper'; 
+    let activeMicField = null;   
+    let globalRecorder = null;   
+    let globalRecognition = null;
+    let audioChunks = [];        
+    let micBaselineText = '';    
+
+    const segmentConfig = [
+        { key: 'sanad', label: 'الراوي والسند', maxScore: 2 },
+        { key: 'matn', label: 'نص الحديث الشريف', maxScore: 6 },
+        { key: 'takhreej', label: 'التخريج والمصدر', maxScore: 2 }
+    ];
+
+    function id(name) { return document.getElementById(name); }
+
+    function buildEmptyState() {
+        return { userSanad: '', userMatn: '', userTakhreej: '', checked: false, currentScore: 0, segmentResults: null, isFullMark: false };
+    }
+
+    function injectCorners() {
+        return `
+            <div class="corner-decoration top-right"></div>
+            <div class="corner-decoration top-left"></div>
+            <div class="corner-decoration bottom-right"></div>
+            <div class="corner-decoration bottom-left"></div>
+        `;
+    }
+
+    function toggleTheme() {
+        document.body.classList.toggle('light-theme');
+        localStorage.setItem('nawawi_theme', document.body.classList.contains('light-theme') ? 'light' : 'dark');
+        const btn = id('theme-toggle');
+        if(btn) btn.innerText = document.body.classList.contains('light-theme') ? "☀️ وضع نهاري" : "🌙 وضع ليلي";
+    }
+
+    function setAudioEngine(val) {
+        stopAllRecording();
+        audioEngine = val;
+        localStorage.setItem('nawawi_engine', val);
+        if (userStates && userStates.length > 0) {
+            renderCard();
+        } else {
+            renderStartScreen();
+        }
+    }
+
+    function renderStartScreen() {
+        let savedState = null;
+        try { savedState = localStorage.getItem('nawawi_quiz_state'); } catch (e) {}
+        let resumeButton = savedState ? `<button class="start-btn" onclick="loadSavedQuiz()" style="background-color: var(--accent-color); color: var(--bg-color);">استكمال الاختبار السابق</button>` : '';
+        const currentThemeLabel = document.body.classList.contains('light-theme') ? "☀️ وضع نهاري" : "🌙 وضع ليلي";
+
+        const appContainer = id('quiz-app');
+        if (!appContainer) return;
+
+        const cachedCustomKey = localStorage.getItem('custom_groq_key') || '';
+
+        appContainer.innerHTML = `
+            ${injectCorners()}
+            <div class="header-controls">
+                <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()">${currentThemeLabel}</button>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 0.85em; color: var(--text-muted); font-weight: bold;">تغيير المايك:</span>
+                    <select class="engine-select-style" onchange="setAudioEngine(this.value)">
+                        <option value="whisper" ${audioEngine === 'whisper' ? 'selected' : ''}>whisper</option>
+                        <option value="browser" ${audioEngine === 'browser' ? 'selected' : ''}>مايك المتصفح</option>
+                    </select>
+                </div>
+            </div>
+            <div class="start-screen">
+                <h1>اختبار الأربعون النووية</h1>
+                <p>منظومة تسميع سحابية ذكية ومطابقة دقيقة للمتن الشامل</p>
+                <div class="decorative-line">❖</div>
+                ${resumeButton}
+                <button class="start-btn" onclick="startNewQuiz()">بدء اختبار جديد</button>
+                <div class="advanced-settings">
+                    <details>
+                        <summary>⚙️ خيارات ومفتاح الـ API الخاص بك</summary>
+                        <div style="text-align:right; font-size:0.85em; background:rgba(255,255,255,0.02); padding:12px; border-radius:8px; border:1px solid var(--border-color);">
+                            <label style="font-weight:bold; color:var(--accent-color);">مفتاح Groq API الشخصي:</label>
+                            <input type="password" id="custom-key-field" class="key-input-style" value="${cachedCustomKey}" placeholder="gsk_..." onchange="localStorage.setItem('custom_groq_key', this.value.trim())">
+                            
+                            <a href="https://console.groq.com/keys" target="_blank" style="display: block; margin-top: 10px; padding: 8px; background-color: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); border-radius: 6px; text-decoration: none; font-size: 0.9em; text-align: center; transition: all 0.2s; font-weight: 700;" onmouseover="this.style.backgroundColor='var(--accent-color)'; this.style.color='var(--card-bg)';" onmouseout="this.style.backgroundColor='transparent'; this.style.color='var(--accent-color)';">🔑 إنشاء أو جلب مفتاح API مجاني في ثوانٍ</a>
+                            
+                            <span style="font-size:0.8em; color:var(--text-muted); display:block; margin-top:8px;">اتركه فارغاً لاستخدام المفتاح الافتراضي للمنظومة تلقائياً.</span>
+                        </div>
+                        <button class="advanced-reset-link" onclick="clearSystemMemory()">مسح الذاكرة بالكامل Reset</button>
+                    </details>
+                </div>
+            </div>
+        `;
+    }
+
+    function clearSystemMemory() {
+        if (confirm("هل أنت متأكد من مسح جميع التقدم المحفوظ وإعادة ضبط المنظومة؟")) {
+            localStorage.removeItem('nawawi_quiz_state');
+            stopAllRecording();
+            renderStartScreen();
+        }
+    }
+
+    function startNewQuiz() {
+        userStates = ahadithData.map(() => buildEmptyState());
+        currentIndex = 0;
+        currentHintLevel = 0;
+        activeMicField = null;
+        saveToLocalStorage();
+        renderCard();
+    }
+
+    function loadSavedQuiz() {
+        try {
+            const savedData = JSON.parse(localStorage.getItem('nawawi_quiz_state'));
+            userStates = savedData.userStates.map((state) => ({ ...buildEmptyState(), ...state }));
+            currentIndex = savedData.currentIndex || 0;
+            currentHintLevel = 0;
+            activeMicField = null;
+            renderCard();
+        } catch(e) {
+            startNewQuiz();
+        }
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('nawawi_quiz_state', JSON.stringify({ currentIndex, userStates }));
+    }
+
+    function normalizeArabic(text) {
+        if (!text) return "";
+        let t = text.trim();
+        t = t.replace(/[\u064B-\u065F\u0670]/g, '');
+        t = t.replace(/ـ/g, ''); 
+        t = t.replace(/صلي الله عليه وسلم/g, '').replace(/صلى الله عليه وسلم/g, '');
+        t = t.replace(/رضي الله عنه/g, '').replace(/رضي الله عنها/g, '').replace(/رضي الله عنهما/g, '').replace(/رضي الله عنهم/g, '');
+        t = t.replace(/رواه\s+البخاري\s+و\s*مسلم/g, 'metfag').replace(/متفق\s+عليه/g, 'metfag');
+        
+        t = t.replace(/\bابن\b/g, 'بن');
+
+        t = t.replace(/[أإآىيئء]/g, 'ا');
+        t = t.replace(/أن/g, 'ان').replace(/إن/g, 'ان').replace(/ؤ/g, 'و');
+        t = t.replace(/[ةه]/g, 'ه'); 
+        t = t.replace(/[،.«»"()🌀,:\[\]\-\/]/g, '');
+        return t.replace(/\s+/g, ' ').trim();
+    }
+    
+    function generateProgressiveHint(text, level) {
+        const words = text.trim().split(' ').filter(w => w);
+        if (level === 1) {
+            if (words.length <= 6) return text;
+            const step = Math.max(3, Math.round(words.length / 10));
+            return words.map((word, idx) => (idx % step === 0 ? word : '...')).join(' ');
+        } else if (level === 2) {
+            return words.map((word, idx) => (idx % 2 === 0 ? word : '[...]')).join(' ');
+        }
+        return text;
+    }
+
+    function handleHintClick() {
+        const hadith = ahadithData[currentIndex];
+        const hintBtn = id(`hint-btn-main`);
+        const hintTextEl = id(`hint-text-main`);
+        const combinedText = hadith.sanad + " " + hadith.matn + " " + hadith.takhreej;
+
+        if (currentHintLevel === 3) {
+            currentHintLevel = 0;
+            hintTextEl.innerHTML = '';
+            hintTextEl.style.display = 'none';
+            hintBtn.innerText = "تلميح بسيط";
+            return;
+        }
+
+        currentHintLevel++;
+        if (currentHintLevel === 1) {
+            hintBtn.innerText = "تلميح متوسط (أكمل)";
+            hintTextEl.innerHTML = generateProgressiveHint(combinedText, 1);
+        } else if (currentHintLevel === 2) {
+            hintBtn.innerText = "عرض الحديث كاملاً";
+            hintTextEl.innerHTML = generateProgressiveHint(combinedText, 2);
+        } else if (currentHintLevel === 3) {
+            hintBtn.innerText = "إخفاء التلميح";
+            hintTextEl.innerHTML = `السند: ${hadith.sanad}<br><br>المتن: ${hadith.matn}<br><br>التخريج: ${hadith.takhreej}`;
+        }
+        hintTextEl.style.display = 'block';
+    }
+
+    function stopAllRecording() {
+        if (globalRecorder && globalRecorder.state !== "inactive") globalRecorder.stop();
+        if (globalRecognition) globalRecognition.stop();
+        globalRecorder = null;
+        globalRecognition = null;
+        activeMicField = null;
+    }
+
+    async function toggleFieldMic(fieldId, fieldKey) {
+        const targetBtn = id(`mic-btn-${fieldKey}`);
+        if (!targetBtn) return;
+
+        if (activeMicField === fieldKey) { stopAllRecording(); return; }
+
+        stopAllRecording();
+        resetMicButtonsUI();
+
+        activeMicField = fieldKey;
+        const targetEl = id(fieldId);
+        micBaselineText = targetEl ? targetEl.value.trim() : '';
+
+        if (audioEngine === 'whisper') {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                alert("تسجيل الصوت يتطلب اتصال مشفر آمن HTTPS على الهواتف.");
+                activeMicField = null;
+                return;
+            }
+
+            const keysToTry = [  
+            ].map(k => k ? k.trim() : null).filter(Boolean);
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioChunks = [];
+                globalRecorder = new MediaRecorder(stream);
+
+                globalRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+                globalRecorder.onstop = async () => {
+                    targetBtn.classList.remove('field-mic-active');
+                    targetBtn.innerText = "⏳ معالجة...";
+                    targetBtn.disabled = true;
+
+                    const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const formData = new FormData();
+                    formData.append('file', audioBlob, 'audio.webm');
+                    formData.append('model', 'whisper-large-v3');
+                    formData.append('language', 'ar');
+
+                    let transcriptionText = '';
+                    let requestSuccess = false;
+
+                    for (let currentKey of keysToTry) {
+                        try {
+                            const response = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', {
+                                method: 'POST', 
+                                headers: { 'Authorization': `Bearer ${currentKey}` }, 
+                                body: formData
+                            });
+                            if (response.ok) {
+                                const resData = await response.json();
+                                transcriptionText = resData.text || '';
+                                requestSuccess = true;
+                                break;
+                            }
+                        } catch (err) {}
+                    }
+
+                    if (requestSuccess) {
+                        if (targetEl && transcriptionText.trim() !== '') {
+                            const updatedText = micBaselineText ? micBaselineText + " " + transcriptionText : transcriptionText;
+                            targetEl.value = updatedText;
+                            updateStateValue(fieldKey, updatedText);
+                        }
+                    } else {
+                        alert("نفذ رصيد الحسابات السحابية المتاحة، يرجى الاستعانة بمحرك المتصفح المحلي بالعلية.");
+                    }
+
+                    targetBtn.disabled = false;
+                    activeMicField = null;
+                    renderCard();
+                    stream.getTracks().forEach(t => t.stop());
+                };
+
+                globalRecorder.start();
+                targetBtn.classList.add('field-mic-active');
+                targetBtn.innerText = "🛑 إيقاف";
+            } catch(e) {
+                alert("فشل فتح المايك.");
+                activeMicField = null;
+            }
+
+        } else {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("المحرك المحلي متاح فقط على متصفحات Chrome و Edge.");
+                activeMicField = null;
+                return;
+            }
+
+            globalRecognition = new SpeechRecognition();
+            globalRecognition.lang = 'ar-SA';
+            globalRecognition.continuous = true;
+            globalRecognition.interimResults = true;
+
+            globalRecognition.onstart = function() {
+                targetBtn.classList.add('field-mic-active');
+                targetBtn.innerText = "🛑 إيقاف";
+            };
+
+            globalRecognition.onresult = function(event) {
+                let interimTranscript = '';
+                let finalTranscript = '';
+                for (let i = 0; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) finalTranscript += event.results[i][0].transcript + ' ';
+                    else interimTranscript += event.results[i][0].transcript;
+                }
+                if (targetEl) {
+                    let currentFinal = (micBaselineText + ' ' + finalTranscript).replace(/\s+/g, ' ').trim();
+                    targetEl.value = (currentFinal + ' ' + interimTranscript).replace(/\s+/g, ' ').trim();
+                    updateStateValue(fieldKey, currentFinal);
+                }
+            };
+
+            globalRecognition.onend = function() {
+                if (activeMicField !== fieldKey) {
+                    targetBtn.classList.remove('field-mic-active');
+                    targetBtn.innerText = "🎙️ مايك";
+                } else {
+                    setTimeout(() => {
+                        try {
+                            if (activeMicField === fieldKey) {
+                                micBaselineText = targetEl ? targetEl.value.trim() : '';
+                                globalRecognition.start();
+                            }
+                        } catch(e) {}
+                    }, 300);
+                }
+            };
+            globalRecognition.start();
+        }
+    }
+
+    function updateStateValue(key, val) {
+        if (key === 'sanad') userStates[currentIndex].userSanad = val;
+        if (key === 'matn') userStates[currentIndex].userMatn = val;
+        if (key === 'takhreej') userStates[currentIndex].userTakhreej = val;
+    }
+
+    function resetMicButtonsUI() {
+        ['sanad', 'matn', 'takhreej'].forEach(k => {
+            const b = id(`mic-btn-${k}`);
+            if(b) { b.classList.remove('field-mic-active'); b.innerText = "🎙️ مايك"; }
+        });
+    }
+
+    function diffWords(originalText, userText, maxFieldScore, isLazyMode = false) {
+        const cleanOrig = originalText.trim().replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ');
+        const cleanUser = userText.trim().replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ');
+        const origTokens = cleanOrig.split(' ').filter(w => w);
+        const userTokens = cleanUser.split(' ').filter(w => w);
+        const origNormalized = origTokens.map(w => normalizeArabic(w));
+        const userNormalized = userTokens.map(w => normalizeArabic(w));
+
+        const m = origNormalized.length, n = userNormalized.length;
+        const dp = Array(m + 1).fill(null).map(() => Array(n + 1).fill(0));
+
+        for (let i = 1; i <= m; i++) {
+            for (let j = 1; j <= n; j++) {
+                if (origNormalized[i - 1] === userNormalized[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+                else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+
+        let i = m, j = n; const diff = [];
+        while (i > 0 && j > 0) {
+            if (origNormalized[i - 1] === userNormalized[j - 1]) { diff.unshift({ type: 'correct', word: userTokens[j - 1], origWord: origTokens[i - 1] }); i--; j--; }
+            else if (dp[i - 1][j] >= dp[i][j - 1]) { diff.unshift({ type: 'missing', word: origTokens[i - 1] }); i--; }
+            else { diff.unshift({ type: 'added', word: userTokens[j - 1] }); j--; }
+        }
+        while (i > 0) { diff.unshift({ type: 'missing', word: origTokens[i - 1] }); i--; }
+        while (j > 0) { diff.unshift({ type: 'added', word: userTokens[j - 1] }); j--; }
+
+        const lcsLength = dp[m][n];
+        const maxLength = isLazyMode ? m : Math.max(m, n);
+        const score = maxLength === 0 ? maxFieldScore : (lcsLength / maxLength) * maxFieldScore;
+        return { diff, score, maxLength };
+    }
+
+    function evaluateSegments(hadith, userSegments) {
+        const segmentResults = {};
+        let totalScore = 0;
+
+        const isLazyMode = (userSegments.sanad === '' && userSegments.takhreej === '' && userSegments.matn !== '');
+
+        segmentConfig.forEach(segment => {
+            const correctText = hadith[segment.key] || '';
+            const userSegmentText = isLazyMode ? userSegments.matn : (userSegments[segment.key] || '');
+            
+            const evaluation = diffWords(correctText, userSegmentText, segment.maxScore, isLazyMode);
+            segmentResults[segment.key] = {
+                score: evaluation.score,
+                maxScore: segment.maxScore,
+                maxLength: evaluation.maxLength,
+                diff: evaluation.diff
+            };
+            totalScore += evaluation.score;
+        });
+
+        return { totalScore, segmentResults };
+    }
+
+    function toggleTypo(hadithIdx, segmentKey, tokenIdx) {
+        const state = userStates[hadithIdx];
+        const segmentResult = state.segmentResults[segmentKey];
+        const token = segmentResult.diff[tokenIdx];
+        
+        if (token.type === 'added' || token.type === 'missing') {
+            token.originalType = token.type; 
+            token.type = 'typo';
+        } else if (token.type === 'typo') {
+            token.type = token.originalType || 'added'; 
+        } else {
+            return; 
+        }
+        
+        const correctCount = segmentResult.diff.filter(item => item.type === 'correct' || item.type === 'typo').length;
+        segmentResult.score = segmentResult.maxLength === 0 ? segmentResult.maxScore : (correctCount / segmentResult.maxLength) * segmentResult.maxScore;
+        
+        state.currentScore = segmentConfig.reduce((sum, seg) => sum + state.segmentResults[seg.key].score, 0);
+        state.isFullMark = state.currentScore >= 9.9;
+        
+        saveToLocalStorage();
+        renderCard();
+    }
+
+    function buildSegmentReviewHtml(segment, segmentResult, hadithIdx) {
+        if (!segmentResult) return '';
+        
+        let userHtml = "";
+        let bookHtml = "";
+        
+        segmentResult.diff.forEach((item, tokenIdx) => {
+            const clickAttr = `onclick="toggleTypo(${hadithIdx}, '${segment.key}', ${tokenIdx})"`;
+            const titleAttr = `title="اضغط هنا لاعتبار الكلمة خطأ إملائي Typo معفو عنه"`;
+            const cursorStyle = `style="cursor: pointer;"`;
+            
+            if (item.type === 'correct') {
+                userHtml += `<span class="diff-correct">${item.word}</span> `;
+                bookHtml += `<span class="diff-correct">${item.origWord}</span> `;
+            }
+            else if (item.type === 'added') {
+                userHtml += `<span class="diff-error" ${clickAttr} ${titleAttr} ${cursorStyle}>${item.word}</span> `;
+            }
+            else if (item.type === 'missing') {
+                bookHtml += `<span class="correct-highlight" ${clickAttr} ${titleAttr} ${cursorStyle}>${item.word}</span> `;
+            }
+            else if (item.type === 'typo') {
+                userHtml += `<span class="diff-correct" ${clickAttr} title="خطأ معفو عنه - اضغط للإلغاء" style="cursor: pointer; text-decoration: underline dashed var(--accent-color); color: var(--accent-color);">${item.word}</span> `;
+                if (item.origWord) {
+                    bookHtml += `<span class="diff-correct">${item.origWord}</span> `;
+                } else {
+                    bookHtml += `<span class="correct-highlight" style="text-decoration: underline dashed var(--accent-color);">${item.word}</span> `;
+                }
+            }
+        });
+
+        return `
+            <div class="segment-review">
+                <div class="segment-header">
+                    <span>${segment.label}</span>
+                    <span class="segment-score">${formatScore(segmentResult.score)} / ${segment.maxScore}</span>
+                </div>
+                <div class="responsive-comparison-grid">
+                    <div class="comparison-column">
+                        <h4>تسميعك:</h4>
+                        <div class="user-diff-box">${userHtml}</div>
+                    </div>
+                    <div class="comparison-column">
+                        <h4>النص المعتمد:</h4>
+                        <div class="correct-text-box">${bookHtml}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function formatScore(score) { return score % 1 === 0 ? score : score.toFixed(1); }
+
+function checkAnswer() {
+        const hadith = ahadithData[currentIndex];
+        const state = userStates[currentIndex];
+        const fullInput = id('hadith-full-input');
+        
+        if (!fullInput) return;
+        const userText = fullInput.value;
+
+        if (userText.trim() === '') {
+            alert("حقل الحفظ فارغ! يرجى التسميع أو الكتابة أولاً.");
+            return;
+        }
+        
+        stopAllRecording();
+        state.userText = userText;
+
+        // تعديل السطر ده ليقرأ حقل matn المجمع والمحدث مباشرة
+        const correctText = hadith.matn;
+        const evaluation = diffWords(correctText, userText, 10);
+
+        state.currentScore = evaluation.score;
+        state.checked = true;
+        state.isFullMark = state.currentScore >= 9.9;
+        state.evaluationResult = evaluation;
+
+        saveToLocalStorage();
+        renderCard();
+    }
+    function renderCard() {
+        const container = id('quiz-app');
+        if (!container) return;
+        const hadith = ahadithData[currentIndex];
+        const state = userStates[currentIndex];
+        const currentTotalScore = userStates.reduce((sum, s) => sum + s.currentScore, 0);
+        const maxTotalPossible = ahadithData.length * 10;
+        const progressPercent = (currentIndex / ahadithData.length) * 100;
+        const currentThemeLabel = document.body.classList.contains('light-theme') ? "☀️ وضع نهاري" : "🌙 وضع ليلي";
+
+        container.innerHTML = `
+            ${injectCorners()}
+            <div class="header-controls">
+                <button class="theme-toggle-btn" id="theme-toggle" onclick="toggleTheme()">${currentThemeLabel}</button>
+                <div style="display: flex; align-items: center; gap: 6px;">
+                    <span style="font-size: 0.85em; color: var(--text-muted); font-weight: bold;">تغيير المايك:</span>
+                    <select class="engine-select-style" onchange="setAudioEngine(this.value)">
+                        <option value="whisper" ${audioEngine === 'whisper' ? 'selected' : ''}>whisper</option>
+                        <option value="browser" ${audioEngine === 'browser' ? 'selected' : ''}>مايك المتصفح</option>
+                    </select>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" style="width: ${progressPercent}%"></div>
+            </div>
+            <div class="progress-header">
+                <div class="progress-text">الحديث ${currentIndex + 1} / ${ahadithData.length} : [ ${hadith.title} ]</div>
+                <div class="score-text">المجموع: ${formatScore(currentTotalScore)} / ${maxTotalPossible}</div>
+            </div>
+            <div class="input-group">
+                <div class="field-label-row">
+                    <label>الراوي والسند:</label>
+                    ${!state.checked ? `<button id="mic-btn-sanad" class="field-mic-btn" onclick="toggleFieldMic('hadith-sanad-input', 'sanad')">🎙️ مايك</button>` : ''}
+                </div>
+                <textarea id="hadith-sanad-input" style="height: 100px;" placeholder="اضغط على زر المايك وانطق السند، أو اكتب هنا..." ${state.checked ? 'disabled' : ''}>${state.userSanad || ''}</textarea>
+                <div class="field-label-row">
+                    <label>نص الحديث الشريف:</label>
+                    ${!state.checked ? `<button id="mic-btn-matn" class="field-mic-btn" onclick="toggleFieldMic('hadith-matn-input', 'matn')">🎙️ مايك</button>` : ''}
+                </div>
+                <textarea id="hadith-matn-input" style="height: 180px;" placeholder="انطق نص المتن كاملاً هنا..." ${state.checked ? 'disabled' : ''}>${state.userMatn || ''}</textarea>
+                <div class="field-label-row">
+                    <label>التخريج والمصدر:</label>
+                    ${!state.checked ? `<button id="mic-btn-takhreej" class="field-mic-btn" onclick="toggleFieldMic('hadith-takhreej-input', 'takhreej')">🎙️ مايك</button>` : ''}
+                </div>
+                <textarea id="hadith-takhreej-input" style="height: 90px;" placeholder="اكتب التخريج هنا..." ${state.checked ? 'disabled' : ''}>${state.userTakhreej || ''}</textarea>
+            </div>
+            ${!state.checked ? '<span class="instruction">اضغط Enter للتحقق من التسميع والتقييم</span>' : ''}
+            <div id="feedback-area" class="feedback-section" style="display: ${state.checked ? 'block' : 'none'}"></div>
+            <div class="actions-row">
+                <button class="btn btn-secondary" onclick="prevCard()" ${currentIndex === 0 ? 'disabled' : ''}>السابق</button>
+                ${!state.checked ? 
+                    `<button class="btn btn-primary btn-main-action" id="action-btn" onclick="checkAnswer()">تحقق</button>` : 
+                    `<button class="btn btn-warning" id="action-btn" onclick="retryCard()">إعادة المحاولة</button>`
+                }
+                ${state.checked ? 
+                    `<button class="btn btn-secondary" id="next-btn" onclick="nextCard()">
+                        ${currentIndex === ahadithData.length - 1 ? 'إنهاء الاختبار' : 'التالي'}
+                    </button>` :
+                    `<button class="btn btn-secondary" style="opacity:0.55;" onclick="nextCard()">تخطي الحديث</button>`
+                }
+            </div>
+            <div class="decorative-line">❖</div>
+            <button class="btn btn-danger" style="padding:10px; width:100%; opacity:0.85;" onclick="confirmExitToHome()">العودة للقائمة الرئيسية</button>
+        `;
+        setupKeyboardEvents(state.checked);
+        if (state.checked) showFeedback(state);
+    }
+
+    function setupKeyboardEvents(isChecked) {
+        if (isChecked) {
+            const nextBtn = id('next-btn');
+            if(nextBtn) {
+                nextBtn.focus();
+                nextBtn.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') { e.preventDefault(); nextCard(); }
+                });
+            }
+            return;
+        }
+        const handleEnter = function(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); checkAnswer(); } };
+        const inputs = [ { id: 'hadith-sanad-input', key: 'sanad' }, { id: 'hadith-matn-input', key: 'matn' }, { id: 'hadith-takhreej-input', key: 'takhreej' } ];
+        inputs.forEach((item, idx) => {
+            const inputEl = id(item.id);
+            if (!inputEl) return;
+            inputEl.addEventListener('keydown', handleEnter);
+            inputEl.addEventListener('input', function(e) {
+                if (item.key === 'sanad') userStates[currentIndex].userSanad = e.target.value;
+                if (item.key === 'matn') userStates[currentIndex].userMatn = e.target.value;
+                if (item.key === 'takhreej') userStates[currentIndex].userTakhreej = e.target.value;
+                if (activeMicField === item.key && audioEngine === 'browser') {
+                    micBaselineText = e.target.value.trim();
+                    if (globalRecognition) globalRecognition.stop();
+                }
+            });
+            if (idx === 0) inputEl.focus();
+        });
+    }
+
+    function showFeedback(state) {
+        const feedbackArea = id('feedback-area');
+        if (!feedbackArea) return;
+        const badgeClass = state.isFullMark ? 'badge-success' : 'badge-error';
+        let htmlReport = `<div class="score-badge ${badgeClass}">${formatScore(state.currentScore)} / 10</div>`;
+        htmlReport += `
+            <div style="font-size: 0.9em; margin-bottom: 4px; font-weight: bold; color: var(--accent-color);">مراجعة التسميع (اضغط على الكلمة الخاطئة إذا كانت لغوية أو Typo مقبول لإلغاء الخطأ):</div>
+            <div class="diff-legend">
+                <span class="legend-item legend-error">الأحمر = زيادة / نطق خاطئ</span>
+                <span class="legend-item legend-missing">الأخضر = كلمات منسية</span>
+            </div>
+        `;
+        segmentConfig.forEach(segment => { htmlReport += buildSegmentReviewHtml(segment, state.segmentResults[segment.key], currentIndex); });
+        feedbackArea.innerHTML = htmlReport;
+        const borderColor = state.isFullMark ? 'var(--success-border)' : 'var(--error-border)';
+        ['hadith-sanad-input', 'hadith-matn-input', 'hadith-takhreej-input'].forEach(fieldIdString => {
+            const el = document.getElementById(fieldIdString);
+            if(el) el.style.borderColor = borderColor;
+        });
+    }
+
+    function prevCard() { saveCurrentInputs(); if (currentIndex > 0) { currentIndex--; stopAllRecording(); renderCard(); } }
+    function nextCard() { saveCurrentInputs(); if (currentIndex < ahadithData.length - 1) { currentIndex++; stopAllRecording(); renderCard(); } else { renderFinalScore(); } }
+    function retryCard() { userStates[currentIndex] = buildEmptyState(); currentHintLevel = 0; stopAllRecording(); saveToLocalStorage(); renderCard(); }
+    function saveCurrentInputs() { if (userStates && userStates.length > 0 && userStates[currentIndex]) { const state = userStates[currentIndex]; if (state && !state.checked) { const s = id('hadith-sanad-input'); const m = id('hadith-matn-input'); const t = id('hadith-takhreej-input'); if (s) state.userSanad = s.value; if (m) state.userMatn = m.value; if (t) state.userTakhreej = t.value; } } }
+    function confirmExitToHome() { if (confirm("هل تريد الخروج إلى القائمة الرئيسية؟ ستفقد الجلسة الحالية غير المحفوظة.")) { stopAllRecording(); renderStartScreen(); } }
+
+    function renderFinalScore() {
+        localStorage.removeItem('nawawi_quiz_state');
+        stopAllRecording();
+        const finalScore = userStates.reduce((sum, s) => sum + s.currentScore, 0);
+        const maxTotalPossible = ahadithData.length * 10;
+        const perfectedCount = userStates.filter(s => s.isFullMark).length;
+        const weakCount = ahadithData.length - perfectedCount;
+        const reviewRecommendation = weakCount === 0 ? "مستوى ممتاز، حافظ على المراجعة الدورية الخفيفة." : "يوصى بمراجعة الأحاديث الضعيفة عبر تقرير الأخطاء الأسفل.";
+        const container = id('quiz-app');
+        if (!container) return;
+        container.innerHTML = `
+            ${injectCorners()}
+            <div class="final-screen">
+                <h2>النتيجة النهائية للاختبار الشامل</h2>
+                <div class="final-score">${finalScore % 1 === 0 ? finalScore : finalScore.toFixed(1)} / ${maxTotalPossible}</div>
+                <div class="final-stats">
+                    <div class="stat-item">الأحاديث المتقنة: ${perfectedCount}</div>
+                    <div class="stat-item">الأحاديث المحتاجة تثبيت: ${weakCount}</div>
+                </div>
+                <div class="final-recommendation">توصية المراجعة: ${reviewRecommendation}</div>
+                <div class="actions-row">
+                    <button class="btn btn-primary" onclick="renderStartScreen()">القائمة الرئيسية</button>
+                    <button class="btn btn-warning" onclick="showErrorsOnlyReport()">تقرير مراجعة الأخطاء</button>
+                </div>
+                <div id="errors-report-zone"></div>
+            </div>
+        `;
+    }
+
+    function showErrorsOnlyReport() {
+        const reportZone = id('errors-report-zone');
+        reportZone.innerHTML = `<div class="errors-report-container"><h3>الأحاديث التي تحتاج إلى تثبيت ومراجعة:</h3></div>`;
+        let hasErrors = false;
+        ahadithData.forEach((hadith, idx) => {
+            const state = userStates[idx];
+            if (state && !state.isFullMark) {
+                hasErrors = true;
+                const itemHtml = `<div class="error-report-item"><div class="error-report-title">الحديث [${idx + 1}]: ${hadith.title} (${formatScore(state.currentScore)} / 10)</div>${segmentConfig.map(segment => buildSegmentReviewHtml(segment, state.segmentResults ? state.segmentResults[segment.key] : null, idx)).join('')}</div>`;
+                reportZone.firstChild.insertAdjacentHTML('beforeend', itemHtml);
+            }
+        });
+        if (!hasErrors) reportZone.firstChild.insertAdjacentHTML('beforeend', `<p style="color:var(--success-color); font-weight:bold; text-align:center;">الحمد لله، الحفظ كامل ومتقن ولا توجد أخطاء لمراجعتها.</p>`);
+        reportZone.firstChild.insertAdjacentHTML('beforeend', `<button class="btn btn-secondary" style="width:100%; margin-top:15px;" onclick="renderStartScreen()">العودة للقائمة الرئيسية</button>`);
+    }
+
+    function initTheme() {
+        const savedTheme = localStorage.getItem('nawawi_theme');
+        if (savedTheme === 'light') document.body.classList.add('light-theme');
+        
+        const savedEngine = localStorage.getItem('nawawi_engine');
+        if (savedEngine) {
+            audioEngine = savedEngine;
+        } else {
+            const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+            audioEngine = isMobile ? 'whisper' : 'browser';
+        }
+    }
+
+    function getUserSegmentsFromState(state) { return { sanad: (state.userSanad || '').trim(), matn: (state.userMatn || '').trim(), takhreej: (state.userTakhreej || '').trim() }; }
+
+    window.onload = function() { initTheme(); renderStartScreen(); };
+</script>
+</body>
+</html>
