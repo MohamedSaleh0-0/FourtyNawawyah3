@@ -506,7 +506,12 @@ const ahadithData = [
                 return;
             }
 
-            const keysToTry = [  
+            const keysToTry = [
+                localStorage.getItem('custom_groq_key'), 
+                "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", 
+                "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", 
+                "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", 
+                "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"  
             ].map(k => k ? k.trim() : null).filter(Boolean);
 
             try {
